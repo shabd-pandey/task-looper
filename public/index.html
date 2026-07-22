@@ -1,0 +1,223 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>TEMPORAL RECURSION PROTOCOL</title>
+  <link rel="stylesheet" href="style.css">
+  <link href="https://fonts.googleapis.com/css2?family=Share+Tech+Mono&family=Orbitron:wght@400;700;900&display=swap" rel="stylesheet">
+</head>
+<body>
+  <div id="scanline-overlay"></div>
+  <div id="static-overlay"></div>
+  <div id="glitch-overlay"></div>
+
+  <div id="boot-screen">
+    <div class="boot-content">
+      <pre id="boot-text"></pre>
+      <div class="boot-cursor">_</div>
+    </div>
+  </div>
+
+  <div id="main-ui" class="hidden">
+    <header>
+      <div class="header-left">
+        <div class="classification">TOP SECRET // TEMPORAL CLASS</div>
+        <h1 class="glitch" data-text="TEMPORAL RECURSION PROTOCOL">TEMPORAL RECURSION PROTOCOL</h1>
+        <div class="subtitle">LOOP MANAGEMENT SYSTEM v1.0</div>
+      </div>
+      <div class="header-right">
+        <div class="status-indicator" id="status-indicator">
+          <span class="status-dot"></span>
+          <span class="status-text">OPERATIONAL</span>
+        </div>
+        <div class="system-time" id="system-time">00:00:00</div>
+      </div>
+    </header>
+
+    <div class="loop-banner" id="loop-banner">
+      <div class="loop-banner-inner">
+        <span class="loop-label">CURRENT LOOP</span>
+        <span class="loop-number" id="loop-number">1</span>
+        <span class="loop-divider">/</span>
+        <span class="loop-max" id="loop-max">7</span>
+        <span class="loop-remaining" id="loop-remaining">6 REMAINING</span>
+      </div>
+      <div class="loop-progress-bar">
+        <div class="loop-progress-fill" id="loop-progress-fill"></div>
+      </div>
+    </div>
+
+    <div class="grid">
+      <div class="panel timer-panel">
+        <div class="panel-header">
+          <span class="panel-icon">&#9202;</span>
+          <span>LOOP COUNTDOWN</span>
+          <span class="panel-status" id="timer-status">RUNNING</span>
+        </div>
+        <div class="timer-display" id="timer-display">
+          <div class="timer-block">
+            <span class="timer-value" id="timer-hours">00</span>
+            <span class="timer-unit">HRS</span>
+          </div>
+          <span class="timer-colon">:</span>
+          <div class="timer-block">
+            <span class="timer-value" id="timer-minutes">00</span>
+            <span class="timer-unit">MIN</span>
+          </div>
+          <span class="timer-colon">:</span>
+          <div class="timer-block">
+            <span class="timer-value" id="timer-seconds">00</span>
+            <span class="timer-unit">SEC</span>
+          </div>
+        </div>
+        <div class="timer-sub">
+          <span>ELAPSED: <span id="timer-elapsed">00:00:00</span></span>
+          <span>LOOP <span id="timer-loop-num">1</span> OF <span id="timer-loop-of">7</span></span>
+        </div>
+        <div class="timer-controls">
+          <button class="btn btn-pause" id="btn-pause" onclick="togglePause()">PAUSE</button>
+          <button class="btn btn-danger" id="btn-advance" onclick="advanceLoop()">FORCE ADVANCE LOOP</button>
+        </div>
+      </div>
+
+      <div class="panel task-panel">
+        <div class="panel-header">
+          <span class="panel-icon">&#9888;</span>
+          <span>ACTIVE TASK</span>
+          <span class="panel-status" id="task-status">NONE</span>
+        </div>
+        <div id="task-content">
+          <div class="no-task" id="no-task">
+            <div class="no-task-icon">&#8709;</div>
+            <div>NO ACTIVE TASK</div>
+            <div class="no-task-sub">Assign a task for this loop iteration</div>
+          </div>
+          <div class="active-task hidden" id="active-task">
+            <div class="task-priority" id="task-priority">STANDARD</div>
+            <div class="task-title" id="task-title"></div>
+            <div class="task-desc" id="task-desc"></div>
+            <div class="task-meta">
+              <span>ASSIGNED: <span id="task-time"></span></span>
+              <span>LOOP: <span id="task-loop"></span></span>
+            </div>
+            <div class="task-actions">
+              <button class="btn btn-success" onclick="completeTask()">MARK COMPLETE</button>
+              <button class="btn btn-danger" onclick="abandonTask()">ABANDON</button>
+            </div>
+          </div>
+        </div>
+        <div id="task-form" class="hidden">
+          <div class="form-group">
+            <label>TASK DESIGNATION</label>
+            <input type="text" id="input-task-title" placeholder="Enter task objective..." maxlength="100">
+          </div>
+          <div class="form-group">
+            <label>INTELLIGENCE BRIEF</label>
+            <textarea id="input-task-desc" placeholder="Additional details..." rows="3" maxlength="500"></textarea>
+          </div>
+          <div class="form-group">
+            <label>PRIORITY LEVEL</label>
+            <div class="priority-select">
+              <button class="priority-btn" data-priority="LOW" onclick="selectPriority('LOW', this)">LOW</button>
+              <button class="priority-btn active" data-priority="STANDARD" onclick="selectPriority('STANDARD', this)">STANDARD</button>
+              <button class="priority-btn" data-priority="HIGH" onclick="selectPriority('HIGH', this)">HIGH</button>
+              <button class="priority-btn" data-priority="CRITICAL" onclick="selectPriority('CRITICAL', this)">CRITICAL</button>
+            </div>
+          </div>
+          <div class="form-actions">
+            <button class="btn btn-primary" onclick="submitTask()">ASSIGN TASK</button>
+            <button class="btn btn-ghost" onclick="toggleTaskForm()">CANCEL</button>
+          </div>
+        </div>
+        <button class="btn btn-outline" id="btn-new-task" onclick="toggleTaskForm()">+ NEW TASK</button>
+      </div>
+
+      <div class="panel log-panel">
+        <div class="panel-header">
+          <span class="panel-icon">&#9781;</span>
+          <span>VIDEO LOG SUBMISSION</span>
+          <span class="panel-status">MEMORY PRESERVATION</span>
+        </div>
+        <div class="log-info">
+          <p>Record your loop observations to preserve memory across resets. All logs are tagged with current loop number.</p>
+        </div>
+        <div class="log-record-area" id="log-record-area">
+          <div class="video-preview-container">
+            <video id="video-preview" autoplay muted playsinline></video>
+            <div class="record-indicator hidden" id="record-indicator">
+              <span class="rec-dot"></span> REC <span id="rec-time">00:00</span>
+            </div>
+          </div>
+          <div class="log-controls">
+            <button class="btn btn-primary" id="btn-start-record" onclick="startRecording()">START RECORDING</button>
+            <button class="btn btn-danger hidden" id="btn-stop-record" onclick="stopRecording()">STOP RECORDING</button>
+            <button class="btn btn-ghost" id="btn-upload-record" onclick="triggerUpload()">UPLOAD FILE</button>
+            <input type="file" id="file-input" accept="video/*" class="hidden" onchange="handleFileUpload(event)">
+          </div>
+          <div class="log-note-input">
+            <input type="text" id="log-note" placeholder="Add a note to this log entry..." maxlength="200">
+          </div>
+        </div>
+      </div>
+
+      <div class="panel history-panel">
+        <div class="panel-header">
+          <span class="panel-icon">&#9881;</span>
+          <span>PAST LOOP LOGS</span>
+          <span class="panel-status" id="log-count">0 ENTRIES</span>
+        </div>
+        <div class="logs-list" id="logs-list">
+          <div class="no-logs">No video logs submitted yet.</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="panel history-tasks-panel">
+      <div class="panel-header">
+        <span class="panel-icon">&#9873;</span>
+        <span>TASK HISTORY</span>
+      </div>
+      <div class="task-history-list" id="task-history-list">
+        <div class="no-logs">No completed tasks yet.</div>
+      </div>
+    </div>
+
+    <footer>
+      <div class="footer-left">CLASSIFICATION: TOP SECRET // TEMPORAL // NOFORN</div>
+      <div class="footer-center">
+        <button class="btn btn-danger btn-lg" id="btn-reset" onclick="resetProtocol()">FULL PROTOCOL RESET</button>
+      </div>
+      <div class="footer-right">LOOP PROTOCOL ACTIVE</div>
+    </footer>
+  </div>
+
+  <div id="termination-screen" class="hidden">
+    <div class="termination-content">
+      <div class="termination-icon">&#9760;</div>
+      <h1 class="glitch" data-text="PROTOCOL TERMINATED">PROTOCOL TERMINATED</h1>
+      <p>ALL 7 LOOPS EXHAUSTED</p>
+      <p class="termination-sub">No further temporal recursions available.</p>
+      <p class="termination-sub">All data has been archived.</p>
+      <button class="btn btn-outline btn-lg" onclick="resetProtocol()">INITIATE NEW PROTOCOL</button>
+    </div>
+  </div>
+
+  <div id="loop-reset-flash" class="hidden">
+    <div class="flash-text">LOOP <span id="flash-loop-num"></span> INITIATED</div>
+  </div>
+
+  <div id="confirm-modal" class="modal hidden">
+    <div class="modal-content">
+      <div class="modal-header">CONFIRM ACTION</div>
+      <div class="modal-body" id="modal-body"></div>
+      <div class="modal-actions">
+        <button class="btn btn-ghost" onclick="closeModal()">ABORT</button>
+        <button class="btn btn-danger" id="modal-confirm" onclick="confirmModal()">CONFIRM</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>
